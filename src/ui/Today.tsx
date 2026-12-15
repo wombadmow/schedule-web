@@ -57,8 +57,13 @@ export function TodayScreen({ data, update, date, setDate, onFile }: { data: Dat
         </div>
         <button class="icon" onClick={() => setDate(addDays(date, 1))} aria-label="Следующий день">›</button>
       </header>
-      {meta?.title && <div class="muted center">{meta.title}</div>}
-      {meta?.main && <div class="card main">Главное: {meta.main}</div>}
+      {meta?.title && <h2 class="daytitle">{meta.title}</h2>}
+      {meta?.main && <div class="mainplate"><span aria-label="Главное дня">🎯</span> {meta.main}</div>}
+      {meta?.notes && (
+        <ul class="daynotes">
+          {noteLines(meta.notes).map(([icon, text], k) => <li key={k}><span aria-hidden="true">{icon}</span>{text}</li>)}
+        </ul>
+      )}
 
       {list.length > 0 && (
         <div class="progress" role="progressbar" aria-valuenow={done} aria-valuemax={list.length}>
@@ -66,13 +71,13 @@ export function TodayScreen({ data, update, date, setDate, onFile }: { data: Dat
           <span>Выполнено {done} из {list.length}</span>
         </div>
       )}
-      {isToday && list.length > 0 && <PetsCard data={data} list={list} now={now} update={update} />}
       {(current || next) && (
         <div class="card now">
           {current && <div><small>Сейчас{current.end ? ` · до ${current.end}` : ''}</small><b>{current.title}</b></div>}
           {next && <div><small>Дальше в {next.start}</small><span>{next.title}</span></div>}
         </div>
       )}
+      {isToday && list.length > 0 && <PetsCard data={data} list={list} now={now} update={update} />}
 
       {list.length === 0 && (
         <div class="card empty">
@@ -155,6 +160,19 @@ function PetsCard({ data, list, now, update }: { data: Data; list: Item[]; now: 
       ) : nu && <small class="muted block">До набора «{nu.title}»: ещё {nu.left} {plural(nu.left, 'успешный день', 'успешных дня', 'успешных дней')}</small>}
     </div>
   );
+}
+
+/** Заметка дня по строкам со значками: погода, запасной день, поезд… */
+function noteLines(notes: string): [string, string][] {
+  const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
+  return notes.split('\n').flatMap((l) => l.split('; ')).map((l) => l.trim()).filter(Boolean).map((raw) => {
+    const low = raw.toLowerCase();
+    if (low.startsWith('погода:')) return ['🌤', cap(raw.slice(raw.indexOf(':') + 1).trim())];
+    if (low.startsWith('запасной день')) return ['↺', cap(raw)];
+    if (low.includes('поезд')) return ['🚆', raw];
+    if (low.includes('перенос')) return ['↪', raw];
+    return ['•', cap(raw)];
+  });
 }
 
 const blank = (date: string): Item => ({ id: '', date, start: nowHHMM().slice(0, 3) + '00', title: '' });
