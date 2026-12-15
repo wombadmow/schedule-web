@@ -85,8 +85,14 @@ export function wellbeing(data: Data, to: string, windowDays = 27) {
   const from = addDays(to, -windowDays);
   const needs: Record<Need, number> = { growth: 50, impressions: 50, movement: 50, order: 50, social: 50, energy: 50 };
   const cats = new Map(data.categories.map((c) => [c.id, effectsOf(c)]));
+  // Отсчёт с первого дня, где есть дела; ночью потребности −10 %, Силы восстанавливаются сном.
+  const dataStart = data.items.filter((i) => i.date >= from && i.date <= to).map((i) => i.date).sort()[0];
   for (let d = from; d <= to; d = addDays(d, 1)) {
-    if (d !== from) for (const k of Object.keys(needs) as Need[]) needs[k] *= 0.9;
+    if (d !== from && dataStart && d > dataStart) {
+      for (const k of Object.keys(needs) as Need[]) {
+        needs[k] = k === 'energy' ? (needs[k] < 80 ? needs[k] + (80 - needs[k]) / 2 : needs[k]) : needs[k] * 0.9;
+      }
+    }
     for (const i of data.items) {
       if (i.date !== d || !i.done || !i.category) continue;
       const ef = cats.get(i.category);

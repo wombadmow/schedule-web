@@ -30,7 +30,7 @@ export function BalanceScreen({ data, update }: { data: Data; update: Update }) 
       </div>
       <div class="card">
         <h2>Как прошёл день?</h2>
-        <div class="chips scroll">
+        <div class="chips scroll rtl">
           {Array.from({ length: 14 }, (_, k) => addDays(t, -k)).map((d, k) => (
             <button key={d} class={rd === d ? 'on' : ''} onClick={() => setRd(d)}>
               {k === 0 ? 'сегодня' : k === 1 ? 'вчера' : shortTitle(d)}{data.days[d]?.selfRating ? ` · ${data.days[d].selfRating}` : ''}

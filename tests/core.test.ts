@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { applyImport, expandRule, exportJson, parseImport } from '../src/core/importer';
-import { dayStats, DEFAULTS, streaks } from '../src/core/progress';
+import { dayStats, DEFAULTS, streaks, wellbeing } from '../src/core/progress';
 import { chosen, roleOf } from '../src/core/pets';
 import { buildFriendFile, decodeFriend, summary } from '../src/core/friends';
 import { emptyDataForTest } from './helpers';
@@ -53,6 +53,17 @@ describe('progress', () => {
     expect(roleOf({})).toBeNull();
     expect(chosen('dog', { dog: 'fox' }, 4).key).toBe('dog');
     expect(chosen('dog', { dog: 'fox' }, 5).key).toBe('fox');
+  });
+});
+
+describe('wellbeing', () => {
+  it('starts at first data day and sleep restores energy', () => {
+    const d = emptyDataForTest();
+    d.categories = [{ id: 'study', name: 'Учёба' }];
+    d.items = [{ id: '1', date: '2026-12-14', start: '08:00', end: '12:00', title: 'x', category: 'study', done: true }];
+    const w = wellbeing(d, '2026-12-15');
+    expect(w.needs.energy).toBe(53);
+    expect(w.needs.growth).toBe(74);
   });
 });
 
