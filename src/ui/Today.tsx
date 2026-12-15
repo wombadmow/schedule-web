@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { Fragment } from 'preact';
 import type { Data, Item, ItemState } from '../core/model';
 import { MISS_REASONS, stateOf } from '../core/model';
 import { addDays, longTitle, minutes, nowHHMM, today } from '../core/dates';
@@ -65,16 +66,16 @@ export function TodayScreen({ data, update, date, setDate, onFile }: { data: Dat
         </ul>
       )}
 
-      {list.length > 0 && (
-        <div class="progress" role="progressbar" aria-valuenow={done} aria-valuemax={list.length}>
-          <i style={{ width: `${(done * 100) / list.length}%` }} />
-          <span>Выполнено {done} из {list.length}</span>
-        </div>
-      )}
       {(current || next) && (
         <div class="card now">
           {current && <div><small>Сейчас{current.end ? ` · до ${current.end}` : ''}</small><b>{current.title}</b></div>}
           {next && <div><small>Дальше в {next.start}</small><span>{next.title}</span></div>}
+        </div>
+      )}
+      {list.length > 0 && (
+        <div class="progress" role="progressbar" aria-valuenow={done} aria-valuemax={list.length}>
+          <i style={{ width: `${(done * 100) / list.length}%` }} />
+          <span>{done === list.length ? 'Всё сделано ✓' : `Выполнено ${done} из ${list.length}`}</span>
         </div>
       )}
       {isToday && list.length > 0 && <PetsCard data={data} list={list} now={now} update={update} />}
@@ -88,11 +89,16 @@ export function TodayScreen({ data, update, date, setDate, onFile }: { data: Dat
         </div>
       )}
       <ul class="items">
-        {list.map((i) => {
+        {list.map((i, idx) => {
           const c = i.category ? cats.get(i.category) : undefined;
           const s = stateOf(i);
+          const part = partOfDay(i.start);
+          const head = idx === 0 || partOfDay(list[idx - 1].start) !== part;
+          const inPart = head ? list.filter((x) => partOfDay(x.start) === part) : [];
           return (
-            <li key={i.id} class={`item ${s} ${i === current ? 'cur' : ''}`}>
+            <Fragment key={i.id}>
+            {head && <li class="part" role="heading" aria-level={3}><span>{part}</span><small>{inPart.filter((x) => x.done).length}/{inPart.length}</small></li>}
+            <li class={`item ${s} ${i === current ? 'cur' : ''}`}>
               <span class="dot" style={{ background: c?.color ?? '#ccc' }} aria-label={c?.name ?? 'Без категории'} />
               <button class="body" onClick={() => setEditing(i)}>
                 <span class="time">{i.start}{i.end ? `–${i.end}` : ''}</span>
@@ -108,6 +114,7 @@ export function TodayScreen({ data, update, date, setDate, onFile }: { data: Dat
                 ))}
               </div>
             </li>
+            </Fragment>
           );
         })}
       </ul>
@@ -226,4 +233,10 @@ function Editor({ data, item, onClose, update }: { data: Data; item: Item; onClo
       </form>
     </div>
   );
+}
+
+/** Части дня: длинный список читается порциями (закон Миллера, принцип близости). */
+export function partOfDay(start: string): string {
+  const h = Number(start.slice(0, 2));
+  return h < 12 ? 'Утро' : h < 18 ? 'День' : 'Вечер';
 }

@@ -25,7 +25,7 @@ input[type=checkbox]{width:22px;height:22px;margin:0}textarea{min-height:60px}.r
 .item .body{flex:1;display:flex;flex-direction:column;align-items:flex-start;background:none;color:var(--fg);padding:4px 0;text-align:left;min-height:0}
 .time{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}.title{font-weight:600}.sub{font-size:13px;color:var(--mut)}
 .seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.seg button{background:none;color:var(--mut);border-radius:0;padding:6px 9px;min-height:40px;font-size:14px}
+.seg button{background:none;color:var(--mut);border-radius:0;padding:6px 9px;min-height:44px;min-width:44px;font-size:14px}
 .seg button.on.done{background:var(--good);color:#fff}.seg button.on.partial{background:var(--warn);color:#fff}.seg button.on.missed{background:var(--bad);color:#fff}
 .fab{position:fixed;right:20px;bottom:calc(env(safe-area-inset-bottom) + 84px);width:58px;height:58px;border-radius:29px;font-size:30px;padding:0;box-shadow:0 4px 12px #0003}
 .tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
@@ -48,7 +48,9 @@ input[type=checkbox]{width:22px;height:22px;margin:0}textarea{min-height:60px}.r
 .plan{padding-left:18px;font-size:14px}.empty p{margin-top:0}.main{font-weight:600}
 .chips.scroll{flex-wrap:nowrap;overflow-x:auto}.chips.scroll button{flex:none}
 .chips.rtl{flex-direction:row-reverse}
-.daytitle{margin:2px 4px 6px;font-size:18px}.mainplate{background:#e3e6fb;color:#2a2f6b;border-radius:12px;padding:8px 12px;font-weight:600;margin:0 0 6px}
-@media(prefers-color-scheme:dark){.mainplate{background:#2b2f55;color:#dfe2ff}}
+.daytitle{margin:2px 4px 6px;font-size:18px}.mainplate{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:600;margin:0 0 6px}
+
 .daynotes{list-style:none;padding:0 4px;margin:0 0 10px;color:var(--mut);font-size:14px}.daynotes li{display:flex;gap:8px}.daynotes span{width:20px;flex:none}
 .pets .pet img{width:48px;height:48px}.pets{padding:10px}
+
+.part{display:flex;justify-content:space-between;align-items:baseline;margin:14px 4px 6px;color:var(--pri);font-weight:600;font-size:14px}.part small{color:var(--mut);font-weight:400}
