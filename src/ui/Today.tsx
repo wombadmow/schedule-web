@@ -7,6 +7,7 @@ import { dayStats, isSuccessful, streaks } from '../core/progress';
 import { justUnlocked, needsAttention, nextUnlock, petImage, petStates, phrase } from '../core/pets';
 import { successfulDays } from '../core/friends';
 import { newId } from '../core/importer';
+import { categoryIcon } from '../core/categoryIcons';
 import type { Update } from './App';
 
 function useNow() {
@@ -102,9 +103,9 @@ export function TodayScreen({ data, update, date, setDate, onFile }: { data: Dat
               <span class="dot" style={{ background: c?.color ?? '#ccc' }} aria-label={c?.name ?? 'Без категории'} />
               <div class="col">
               <button class="body" onClick={() => setEditing(i)}>
-                <span class="time">{i.start}{i.end ? `–${i.end}` : ''}</span>
+                <span class="time">{c && <span class="cicon" role="img" aria-label={c.name}>{categoryIcon(c.id, c.name)}</span>}{i.start}{i.end ? `–${i.end}` : ''}</span>
                 <span class="title">{i.title}</span>
-                {(c || i.location) && <span class="sub">{[c?.name, i.location].filter(Boolean).join(' · ')}</span>}
+                {i.location && <span class="sub">{i.location}</span>}
                 {i.reason && <span class="sub">Причина: {i.reason}</span>}
               </button>
               <div class="seg" role="radiogroup" aria-label="Отметка">
