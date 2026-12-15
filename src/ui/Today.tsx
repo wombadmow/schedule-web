@@ -69,7 +69,7 @@ export function TodayScreen({ data, update, date, setDate, onFile }: { data: Dat
       {(current || next) && (
         <div class="card now">
           {current && <div><small>Сейчас{current.end ? ` · до ${current.end}` : ''}</small><b>{current.title}</b></div>}
-          {next && <div><small>Дальше в {next.start}</small><span>{next.title}</span></div>}
+          {next && <div class="next">{current ? `Дальше: ${next.title}` : `Дальше в ${next.start}: ${next.title}`}</div>}
         </div>
       )}
       {list.length > 0 && (
@@ -100,6 +100,7 @@ export function TodayScreen({ data, update, date, setDate, onFile }: { data: Dat
             {head && <li class="part" role="heading" aria-level={3}><span>{part}</span><small>{inPart.filter((x) => x.done).length}/{inPart.length}</small></li>}
             <li class={`item ${s} ${i === current ? 'cur' : ''}`}>
               <span class="dot" style={{ background: c?.color ?? '#ccc' }} aria-label={c?.name ?? 'Без категории'} />
+              <div class="col">
               <button class="body" onClick={() => setEditing(i)}>
                 <span class="time">{i.start}{i.end ? `–${i.end}` : ''}</span>
                 <span class="title">{i.title}</span>
@@ -112,6 +113,7 @@ export function TodayScreen({ data, update, date, setDate, onFile }: { data: Dat
                     {['нет', '½', 'да'][k]}
                   </button>
                 ))}
+              </div>
               </div>
             </li>
             </Fragment>
@@ -143,28 +145,17 @@ function PetsCard({ data, list, now, update }: { data: Data; list: Item[]; now: 
   const ok = successfulDays(stats);
   const st = streaks(stats, t, data.settings.graceFrom);
   const pets = petStates(list, data.categories, now, y ? isSuccessful(y) : null, data.settings.petChoice, ok);
-  const worst = needsAttention(pets);
-  const speaker = worst ?? pets.find((p) => p.mood);
-  const fresh = justUnlocked(data.settings.petsSeenDays, ok);
-  const nu = nextUnlock(ok);
+  // Только питомцы и X/Y; серия и «до набора …» — на вкладке «Дни».
   return (
     <div class="card pets">
       <div class="row">
         {pets.map((p) => (
-          <div key={p.role} class="pet">
-            <img src={petImage(p.creature, p.mood)} alt={`${p.creature.title}`} class={p.mood ? '' : 'dim'} />
-            <b>{p.creature.title}</b>
-            <small>{p.total ? `${p.done} из ${p.total}` : 'нет дел'}</small>
+          <div key={p.role} class="pet" aria-label={`${p.creature.title}: сделано ${p.done} из ${p.total}`}>
+            <img src={petImage(p.creature, p.mood)} alt="" class={p.mood ? '' : 'dim'} />
+            <small>{p.total ? `${p.done}/${p.total}` : '—'}</small>
           </div>
         ))}
       </div>
-      <p>{st.recovering && worst ? 'Вчера не получилось — бывает. Серия жива, главное — не пропустить второй день подряд.'
-        : speaker ? `${speaker.creature.title}: «${phrase(speaker)}»` : 'Сегодня у всех выходной.'}</p>
-      <small class="muted">🔥 {st.current} · рекорд {st.best}{st.successPercent !== null ? ` · успешных дней ${st.successPercent} %` : ''}</small>
-      {fresh.length > 0 ? (
-        <div class="unlock">🎉 Открыты новые питомцы: {fresh.map((f) => f.title).join(', ')}. Выбрать — в Настройках.
-          <button class="link" onClick={() => update((d) => ({ ...d, settings: { ...d.settings, petsSeenDays: ok } }))}>Ок</button></div>
-      ) : nu && <small class="muted block">До набора «{nu.title}»: ещё {nu.left} {plural(nu.left, 'успешный день', 'успешных дня', 'успешных дней')}</small>}
     </div>
   );
 }
