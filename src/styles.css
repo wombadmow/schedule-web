@@ -46,3 +46,4 @@ input[type=checkbox]{width:22px;height:22px;margin:0}textarea{min-height:60px}.r
 .picker button.on{border:2px solid var(--pri)}.picker img{width:52px;height:52px}.picker span{font-size:12px}.picker small{font-size:11px;color:var(--mut)}
 .mini{width:32px;height:32px}.cmp{width:100%;border-collapse:collapse;margin:8px 0;font-size:14px}.cmp td,.cmp th{padding:4px;text-align:left}.cmp th{color:var(--mut);font-weight:500}
 .plan{padding-left:18px;font-size:14px}.empty p{margin-top:0}.main{font-weight:600}
+.chips.scroll{flex-wrap:nowrap;overflow-x:auto}.chips.scroll button{flex:none}

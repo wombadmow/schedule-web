@@ -1,6 +1,7 @@
+import { useState } from 'preact/hooks';
 import type { Data, Need } from '../core/model';
 import { NEEDS } from '../core/model';
-import { today } from '../core/dates';
+import { addDays, shortTitle, today } from '../core/dates';
 import { effectsOf, wellbeing } from '../core/progress';
 import { roleOf, CREATURES } from '../core/pets';
 import type { Update } from './App';
@@ -8,8 +9,9 @@ import type { Update } from './App';
 export function BalanceScreen({ data, update }: { data: Data; update: Update }) {
   const t = today();
   const w = wellbeing(data, t);
-  const rating = data.days[t]?.selfRating;
-  const setRating = (n: number) => update((d) => ({ ...d, days: { ...d.days, [t]: { ...d.days[t], selfRating: d.days[t]?.selfRating === n ? undefined : n } } }));
+  const [rd, setRd] = useState(t);
+  const rating = data.days[rd]?.selfRating;
+  const setRating = (n: number) => update((d) => ({ ...d, days: { ...d.days, [rd]: { ...d.days[rd], selfRating: d.days[rd]?.selfRating === n ? undefined : n } } }));
   const bump = (id: string, k: Need, delta: number) =>
     update((d) => ({ ...d, categories: d.categories.map((c) => (c.id !== id ? c : { ...c, effects: { ...effectsOf(c), [k]: Math.max(-20, Math.min(20, (effectsOf(c)[k] ?? 0) + delta)) } })) }));
   return (
@@ -28,6 +30,13 @@ export function BalanceScreen({ data, update }: { data: Data; update: Update }) 
       </div>
       <div class="card">
         <h2>Как прошёл день?</h2>
+        <div class="chips scroll">
+          {Array.from({ length: 14 }, (_, k) => addDays(t, -k)).map((d, k) => (
+            <button key={d} class={rd === d ? 'on' : ''} onClick={() => setRd(d)}>
+              {k === 0 ? 'сегодня' : k === 1 ? 'вчера' : shortTitle(d)}{data.days[d]?.selfRating ? ` · ${data.days[d].selfRating}` : ''}
+            </button>
+          ))}
+        </div>
         <div class="chips">
           {Array.from({ length: 10 }, (_, k) => k + 1).map((n) => (
             <button key={n} class={rating === n ? 'on' : ''} onClick={() => setRating(n)}>{n}</button>
