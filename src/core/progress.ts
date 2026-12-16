@@ -81,7 +81,14 @@ export function defaultEffects(id: string, name: string): Effects | undefined {
 }
 export const effectsOf = (c: Category): Effects => c.effects ?? defaultEffects(c.id, c.name) ?? {};
 
-export function wellbeing(data: Data, to: string, windowDays = 27) {
+const REST_TITLE = /^(сон|дневной сон|перерыв|купани|душ(?![а-яё])|отдых)/;
+/** Сон, дневной сон, перерывы, купание, душ, отдых восстанавливают Силы, в какой бы категории ни стояли. */
+export const isRest = (title: string) => REST_TITLE.test(title.trim().toLowerCase());
+/** С этого часа подсказка может говорить о Силах. */
+export const EVENING = '17:00';
+
+/** now — текущее время для дня `to` (HH:MM): днём подсказка не говорит о Силах. */
+export function wellbeing(data: Data, to: string, windowDays = 27, now?: string) {
   const from = addDays(to, -windowDays);
   const needs: Record<Need, number> = { growth: 50, impressions: 50, movement: 50, order: 50, social: 50, energy: 50 };
   const cats = new Map(data.categories.map((c) => [c.id, effectsOf(c)]));
@@ -90,12 +97,12 @@ export function wellbeing(data: Data, to: string, windowDays = 27) {
   for (let d = from; d <= to; d = addDays(d, 1)) {
     if (d !== from && dataStart && d > dataStart) {
       for (const k of Object.keys(needs) as Need[]) {
-        needs[k] = k === 'energy' ? (needs[k] < 80 ? needs[k] + (80 - needs[k]) / 2 : needs[k]) : needs[k] * 0.9;
+        needs[k] = k === 'energy' ? Math.max(needs[k], 80) : needs[k] * 0.9;
       }
     }
     for (const i of data.items) {
-      if (i.date !== d || !i.done || !i.category) continue;
-      const ef = cats.get(i.category);
+      if (i.date !== d || !i.done) continue;
+      const ef = isRest(i.title) ? DEFAULTS.REST : i.category ? cats.get(i.category) : undefined;
       if (!ef) continue;
       const dur = i.end ? (minutes(i.end) - minutes(i.start)) / 60 : 0.5;
       const w = Math.max(0.5, dur) * (i.partial ? 0.5 : 1);
@@ -106,6 +113,7 @@ export function wellbeing(data: Data, to: string, windowDays = 27) {
   const mean = Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
   const rounded = Object.fromEntries(Object.entries(needs).map(([k, v]) => [k, Math.round(v)])) as Record<Need, number>;
   const satisfaction = vals.some((v) => v < 30) ? Math.min(mean, 60) : mean;
-  const low = NEEDS.map((n) => ({ n, v: rounded[n.key] })).sort((a, b) => a.v - b.v)[0];
+  const evening = !now || now >= EVENING;
+  const low = NEEDS.filter((n) => evening || n.key !== 'energy').map((n) => ({ n, v: rounded[n.key] })).sort((a, b) => a.v - b.v)[0];
   return { needs: rounded, satisfaction, hint: low.v < 40 ? low.n.hint : null };
 }

@@ -62,7 +62,7 @@ describe('wellbeing', () => {
     d.categories = [{ id: 'study', name: 'Учёба' }];
     d.items = [{ id: '1', date: '2026-12-14', start: '08:00', end: '12:00', title: 'x', category: 'study', done: true }];
     const w = wellbeing(d, '2026-12-15');
-    expect(w.needs.energy).toBe(53);
+    expect(w.needs.energy).toBe(80);
     expect(w.needs.growth).toBe(74);
   });
 });
@@ -79,5 +79,22 @@ describe('friends', () => {
     expect(f.plan!.some((p) => p.title === 'Прогулка')).toBe(false);
     expect(decodeFriend(JSON.stringify(f)).name).toBe('Я');
     expect(dayStats(d.items).length).toBeGreaterThan(0);
+  });
+});
+
+describe('wellbeing energy', () => {
+  it('rest titles count as rest; no energy hint during the day', async () => {
+    const { isRest, wellbeing } = await import('../src/core/progress');
+    expect(isRest('Дневной сон')).toBe(true);
+    expect(isRest('Душ')).toBe(true);
+    expect(isRest('Подъём, вода, душ')).toBe(false);
+    const data = {
+      categories: [{ id: 'study', name: 'Учёба' }],
+      items: [{ uid: 'a', date: '2026-12-15', start: '08:00', end: '14:00', title: 'Нормы', category: 'study', done: true }],
+      days: {},
+    } as any;
+    expect(wellbeing(data, '2026-12-15', 27, '12:00').hint).toBeNull();
+    expect(wellbeing(data, '2026-12-15', 27, '18:00').hint).not.toBeNull();
+    expect(wellbeing(data, '2026-12-16', 27).needs.energy).toBe(80);
   });
 });

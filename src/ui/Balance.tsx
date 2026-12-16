@@ -1,14 +1,14 @@
 import { useState } from 'preact/hooks';
 import type { Data, Need } from '../core/model';
 import { NEEDS } from '../core/model';
-import { addDays, shortTitle, today } from '../core/dates';
+import { addDays, nowHHMM, shortTitle, today } from '../core/dates';
 import { effectsOf, wellbeing } from '../core/progress';
 import { roleOf, CREATURES } from '../core/pets';
 import type { Update } from './App';
 
 export function BalanceScreen({ data, update }: { data: Data; update: Update }) {
   const t = today();
-  const w = wellbeing(data, t);
+  const w = wellbeing(data, t, 27, nowHHMM());
   const [rd, setRd] = useState(t);
   const rating = data.days[rd]?.selfRating;
   const setRating = (n: number) => update((d) => ({ ...d, days: { ...d.days, [rd]: { ...d.days[rd], selfRating: d.days[rd]?.selfRating === n ? undefined : n } } }));
